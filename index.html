@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sai Latchi</title>
+<meta name="description" content="Sai Latchi, computer science student at UMBC building backend systems: REST APIs, job queues and concurrent runtimes.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="photo.jpg" as="image">
+<link rel="icon" href="face.jpg">
+<meta property="og:title" content="Sai Latchi, software engineer">
+<meta property="og:description" content="Computer science at UMBC, class of 2027. Backend systems, AI and the projects behind them, running live.">
+<meta property="og:image" content="https://sslatchi.github.io/face.jpg">
+<style>
+/* VOICE   a street-photo zine for a backend engineer: confident, quiet, printed
+   IDEA    the Chinatown corner in the photo: crosswalk stripes, red awnings, vertical shop signs, asphalt
+   PICTURE the portrait, tall and full-height beside a poster-sized name, with a red vertical sign on its edge
+   COLOUR  overcast concrete ground, asphalt ink, awning red for what matters; work sits on an asphalt band
+   TYPE    Archivo condensed 800 for display, Archivo for text, JetBrains Mono for code
+   LAYOUT  name and facts left, photo right at full height; phone: name, photo, actions */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#131415);--ink:light-dark(#17181a,#ecebe7);--mut:light-dark(#5b5d61,#a2a4a8);--rule:light-dark(#cdcbc5,#2d2f32);--red:#c8302a;--redt:light-dark(#b02822,#ff6a5c);--asph:light-dark(#1b1c1e,#0d0e0f);--paper:#eeede9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.6 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.d{font-family:Archivo,"Arial Narrow","Roboto Condensed",sans-serif;font-stretch:62%;font-weight:800;line-height:.9;letter-spacing:-.005em;text-wrap:balance;margin:0}
+a{color:inherit;text-underline-offset:4px}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding-block:clamp(48px,7vw,112px);padding-left:max(5vw,18px,env(safe-area-inset-left,0px));padding-right:max(5vw,18px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin-inline:auto}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<style>
+.top{padding:18px max(5vw,18px) 0;position:relative;z-index:3}
+.top nav{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:600}
+.mark i{width:12px;height:12px;background:var(--red);display:inline-block}
+.top nav a.l{text-decoration:none;color:var(--mut);padding:10px 0;font-size:15px}
+.top nav a.l:hover{color:var(--ink)}
+@media(max-width:600px){.top nav{gap:0 20px}.mark{width:100%;padding:6px 0}.top nav a.l{padding:8px 0}}
+</style>
+<nav aria-label="Main"><a class="mark" href="#top"><i aria-hidden="true"></i>Sai Latchi</a><a class="l" href="#work">Work</a><a class="l" href="#experience">Experience</a><a class="l" href="#skills">Skills</a><a class="l" href="#contact">Contact</a></nav>
+</header>
+
+<section class="hero" id="top">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:min(100svh - 60px,900px);max-width:1440px;margin:0 auto;padding-left:max(5vw,18px)}
+.hl{display:flex;flex-direction:column;justify-content:flex-end;padding:40px clamp(24px,4vw,64px) 56px 0}
+.name{font-size:clamp(96px,14.5vw,224px);color:var(--ink)}
+.name span{display:block}
+.name span:last-child{color:var(--red)}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:31ch;margin:28px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;background:transparent;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn.p:hover{background:#a8251f;border-color:#a8251f}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:44px 0 0;padding:0}
+.facts div{border-top:1.5px solid var(--ink);padding-top:10px}
+.facts dt{font-size:13px;color:var(--mut)}
+.facts dd{margin:2px 0 0;font-weight:600;font-size:15px;line-height:1.35}
+.ph{position:relative;margin:0;overflow:visible;min-height:520px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 62%;display:block;animation:reveal 1.1s cubic-bezier(.2,.7,.1,1) both}
+@keyframes reveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.sign{position:absolute;top:12%;left:0;transform:translateX(-50%);background:var(--red);color:#fff;writing-mode:vertical-rl;padding:18px 11px;font:800 22px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;letter-spacing:.04em;box-shadow:0 0 0 3px var(--bg);z-index:2}
+.walk{height:72px;background:repeating-linear-gradient(90deg,var(--paper) 0 58px,var(--asph) 58px 104px);border-top:22px solid var(--asph);border-bottom:22px solid var(--asph)}
+@media(max-width:960px){
+.hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-right:max(5vw,18px)}
+.hl{display:contents}
+.name{order:1;margin-top:28px;font-size:clamp(88px,26vw,170px)}
+.lede{order:2;margin-top:20px}
+.ph{order:3;margin-top:28px;aspect-ratio:4/5;min-height:0}
+.ph img{object-position:56% 72%}
+.sign{left:14px;transform:none;font-size:19px;padding:14px 9px}
+.acts{order:4}
+.facts{order:5;margin:32px 0 48px}
+}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr);gap:14px}}
+</style>
+<div class="hl">
+  <h1 class="d name"><span>Sai</span><span>Latchi</span></h1>
+  <p class="lede">Computer science student at UMBC, graduating in May 2027. I build backend systems: APIs, job queues and code that runs on many threads at once.</p>
+  <div class="acts">
+    <a class="btn p" href="#work">See my work</a>
+    <a class="btn" href="https://www.linkedin.com/in/sai-latchi-b35a68234" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn" data-gh="" hidden target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <dl class="facts">
+    <div><dt>Studying</dt><dd>B.S. Computer Science, UMBC</dd></div>
+    <div><dt>Building</dt><dd>APIs, queues, concurrent runtimes</dd></div>
+    <div><dt>Based in</dt><dd>Clarksburg, Maryland</dd></div>
+  </dl>
+</div>
+<figure class="ph">
+  <img src="photo.jpg" alt="Sai Latchi in a black leather jacket, standing in a crosswalk on a city street" width="1100" height="1958">
+  <span class="sign" aria-hidden="true">Backend and systems</span>
+</figure>
+</section>
+<div class="walk" aria-hidden="true"></div>
+
+<section class="band work" id="work">
+<style>
+.work{background:var(--asph);color:#ecebe7;--pm:#a2a4a8;--pr:#33363a;--pp:#222427;--pi:#17181a;--hi:#ff6a5c;--md:#f2b04a;--okc:#7fd49a;padding-top:clamp(40px,5vw,72px)}
+.wh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.wh h2{font-size:clamp(64px,9vw,136px)}
+.wh p{margin:0;color:var(--pm);max-width:34ch;font-size:17px}
+.wg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:36px 56px;align-items:start}
+.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--pr);position:sticky;top:24px}
+.idx button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--pr);padding:18px 0 16px 20px;cursor:pointer;position:relative;color:var(--pm)}
+.idx button::before{content:"";position:absolute;left:0;top:20px;bottom:18px;width:4px;background:transparent}
+.idx button b{display:block;font:800 clamp(28px,2.6vw,38px)/.95 Archivo,"Arial Narrow",sans-serif;font-stretch:62%}
+.idx button span{display:block;font-size:14px;margin-top:6px}
+.idx button:hover{color:#ecebe7}
+.idx button[aria-selected=true]{color:#ecebe7}
+.idx button[aria-selected=true]::before{background:var(--red)}
+.pan h3{font-size:clamp(44px,5vw,72px)}
+.stk{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 18px;padding:0;list-style:none}
+.stk li{font-size:13px;padding:4px 10px;border:1px solid var(--pr);color:#cfcec9}
+.pts{padding-left:18px;margin:0 0 18px;max-width:68ch;color:#d8d7d2}
+.pts li{margin-bottom:7px}
+.try{margin:0 0 6px;font-weight:600;font-size:16px}
+.try::before{content:"";display:inline-block;width:10px;height:10px;background:var(--red);margin-right:10px}
+.note{font-size:14px;color:var(--pm)}
+.note a{color:#ecebe7}
+.demo{background:var(--pp);border:1px solid var(--pr);padding:18px;margin-top:20px}
+.b{min-height:44px;padding:0 15px;border:1px solid var(--pr);background:var(--pi);color:#ecebe7;cursor:pointer;font-size:15px}
+.b:hover{border-color:#8a8c90}
+.b.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.f{font-size:14px;color:var(--pm);display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.f b{color:#ecebe7;font-weight:600;min-width:3ch;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--red);width:120px}
+input[type=checkbox]{accent-color:var(--red);width:18px;height:18px}
+.demo h4{margin:16px 0 8px;font-size:14px;font-weight:600}
+.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:14px}
+.figs div{background:var(--pi);border:1px solid var(--pr);padding:9px 12px}
+.figs b{display:block;font:800 32px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--pm)}
+@media(max-width:960px){.wg{grid-template-columns:minmax(0,1fr)}.idx{position:static}.wh{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <div class="wh"><h2 class="d">Selected work</h2><p>Six projects. Four run right here as small working versions, so you can try them without installing anything.</p></div>
+  <div class="wg">
+    <ul class="idx" role="tablist" aria-label="Projects" aria-orientation="vertical">
+      <li><button role="tab" id="t-issue-tracker" data-p="issue-tracker" aria-controls="p-issue-tracker"><b>Issue Tracker API</b><span>Python, FastAPI, PostgreSQL</span></button></li>
+      <li><button role="tab" id="t-job-engine" data-p="job-engine" aria-controls="p-job-engine"><b>Job Processing Engine</b><span>Java, Spring Boot, Redis</span></button></li>
+      <li><button role="tab" id="t-code-review" data-p="code-review" aria-controls="p-code-review"><b>AI Code Review</b><span>FastAPI, React, LLM APIs</span></button></li>
+      <li><button role="tab" id="t-rag-assistant" data-p="rag-assistant" aria-controls="p-rag-assistant"><b>RAG Document Assistant</b><span>Retrieval, LLM, FastAPI</span></button></li>
+      <li><button role="tab" id="t-ml-scratch" data-p="ml-scratch" aria-controls="p-ml-scratch"><b>ML from Scratch</b><span>NumPy, scikit-learn</span></button></li>
+      <li><button role="tab" id="t-task-runtime" data-p="task-runtime" aria-controls="p-task-runtime"><b>Task Runtime</b><span>C++17, threads, CMake</span></button></li>
+    </ul>
+    <div>
+
+<!-- Issue tracker -->
+<div class="pan" role="tabpanel" id="p-issue-tracker" aria-labelledby="t-issue-tracker">
+<style>
+.api .seg{display:inline-flex;border:1px solid var(--pr);background:var(--pi)}
+.api .seg button{border:0;background:none;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px;color:var(--pm)}
+.api .seg button[aria-checked=true]{background:#ecebe7;color:#17181a}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.pre button{min-height:36px;padding:0 10px;font-size:13px;border:1px solid var(--pr);background:var(--pi);cursor:pointer;color:#ecebe7}
+.pre button:hover{border-color:#8a8c90}
+.pre .m{font:500 11px "JetBrains Mono",monospace;margin-right:6px;color:var(--hi)}
+.req{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.req select,.req input,.api textarea{min-height:44px;border:1px solid var(--pr);background:var(--pi);padding:0 10px;font-size:16px;color:#ecebe7}
+.req input{font-family:"JetBrains Mono",monospace;font-size:15px}
+.api textarea{width:100%;margin-top:8px;padding:10px;font:14px/1.5 "JetBrains Mono",monospace;resize:vertical}
+.resp{margin-top:12px;border:1px solid var(--pr);background:var(--pi)}
+.rh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--pr);font-size:13px}
+.st{font:600 13px "JetBrains Mono",monospace;padding:2px 8px;white-space:nowrap}
+.st.ok{background:rgba(127,212,154,.14);color:var(--okc)}
+.st.bad{background:rgba(255,106,92,.14);color:var(--hi)}
+.rline{font-family:"JetBrains Mono",monospace;color:var(--pm);overflow-wrap:anywhere}
+.resp pre{margin:0;padding:12px;max-height:300px;overflow:auto;font-size:13px;line-height:1.5;color:#d8d7d2}
+.jk{color:#ecebe7}.js{color:var(--md)}.jn{color:var(--hi)}
+@media(max-width:520px){.req{grid-template-columns:auto minmax(0,1fr)}.req .b{grid-column:1/-1}}
+</style>
+  <h3 class="d">Developer Issue Tracker API</h3>
+  <ul class="stk"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>SQLAlchemy</li><li>Docker</li><li>AWS</li></ul>
+  <ul class="pts">
+    <li>REST API for authentication, teams, issue assignment, search and activity history.</li>
+    <li>Relational PostgreSQL models with SQLAlchemy, JWT authentication and role-based access for admins, members and viewers.</li>
+    <li>40 Pytest tests, CI on GitHub Actions, and a Docker image ready for AWS ECS and RDS.</li>
+  </ul>
+  <p class="try">Switch roles and send requests. Viewers read, members create and assign, only admins delete.</p>
+  <p class="note">Runs against an in-memory copy of the API with sample data. <a data-gh="issue-tracker" hidden target="_blank" rel="noopener">Source on GitHub</a></p>
+  <div class="demo api">
+    <div class="row"><span class="note">Signed in as</span>
+      <div class="seg" role="radiogroup" aria-label="Role" id="roles"><button type="button" role="radio" data-r="admin">admin</button><button type="button" role="radio" data-r="member">member</button><button type="button" role="radio" data-r="viewer">viewer</button></div>
+      <label class="f"><input type="checkbox" id="atok" checked> Send token</label>
+    </div>
+    <div class="pre" id="presets"></div>
+    <form class="req" id="aform">
+      <select id="am" aria-label="Method"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select>
+      <input id="ap" aria-label="Path" spellcheck="false" autocomplete="off">
+      <button class="b p" type="submit">Send</button>
+    </form>
+    <textarea id="ab" rows="5" spellcheck="false" aria-label="Request body (JSON)"></textarea>
+    <div class="resp"><div class="rh"><span class="st" id="ast"></span><span class="rline" id="aline"></span></div><pre id="aout"></pre></div>
+  </div>
+</div>
+
+<!-- Job engine -->
+<div class="pan" role="tabpanel" id="p-job-engine" aria-labelledby="t-job-engine" hidden>
+<style>
+.jg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:44px}
+.chip{font:500 12px "JetBrains Mono",monospace;padding:3px 7px;background:var(--pi);border:1px solid var(--pr);white-space:nowrap}
+.chip.r{border-color:var(--md);color:var(--md)}
+.chip.d{border-color:var(--hi);color:var(--hi)}
+.wk{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--pm)}
+.wk .lane{position:relative;height:30px;background:var(--pi);border:1px solid var(--pr);overflow:hidden}
+.wk .fill{position:absolute;inset:0 auto 0 0;background:var(--red)}
+.wk .lane span{position:relative;display:block;padding:5px 8px;font:500 12px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.wk .lane.idle span{color:var(--pm)}
+.log{list-style:none;margin:12px 0 0;padding:0;font:12.5px/1.5 "JetBrains Mono",monospace;min-height:9.5em;color:#d8d7d2}
+.log li{padding:2px 0;border-bottom:1px dashed var(--pr);overflow-wrap:anywhere}
+.log .t{color:var(--pm);margin-right:8px}
+.log .ok{color:var(--okc)}.log .warn{color:var(--md)}.log .bad{color:var(--hi)}
+@media(max-width:640px){.jg{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <h3 class="d">Distributed Job Processing Engine</h3>
+  <ul class="stk"><li>Java 21</li><li>Spring Boot</li><li>Redis</li><li>PostgreSQL</li><li>Docker</li></ul>
+  <ul class="pts">
+    <li>Queue-based backend that accepts jobs over a REST API and runs them asynchronously across worker processes.</li>
+    <li>Job state lives in PostgreSQL. Redis holds the ready queue and a sorted set of delayed retries.</li>
+    <li>Failed jobs retry with exponential backoff, then move to a dead-letter queue after their last attempt.</li>
+  </ul>
+  <p class="try">Submit jobs, raise the failure rate, and watch retries back off before a job gives up.</p>
+  <p class="note">Simulated in your browser. Each job gets three attempts. <a data-gh="job-engine" hidden target="_blank" rel="noopener">Source on GitHub</a></p>
+  <div class="demo jobs">
+    <div class="row">
+      <button class="b p" id="jadd" type="button">Submit 5 jobs</button>
+      <label class="f">Workers <input type="range" id="jw" min="1" max="6" value="3"><b id="jwv">3</b></label>
+      <label class="f">Failure rate <input type="range" id="jf" min="0" max="60" step="5" value="25"><b id="jfv">25%</b></label>
+      <button class="b" id="jreset" type="button">Reset</button>
+    </div>
+    <div class="jg">
+      <div><h4 id="jqh">Queue</h4><div class="chips" id="jq"></div></div>
+      <div><h4>Workers</h4><div id="jwk"></div></div>
+      <div><h4 id="jrh">Waiting to retry</h4><div class="chips" id="jr"></div><h4 id="jdh">Dead-letter</h4><div class="chips" id="jd"></div></div>
+    </div>
+    <div class="figs" id="jst"></div>
+    <ol class="log" id="jlog" aria-live="polite"></ol>
+  </div>
+</div>
+
+<!-- Code review -->
+<div class="pan" role="tabpanel" id="p-code-review" aria-labelledby="t-code-review" hidden>
+<style>
+#rcode{width:100%;height:300px;margin-top:12px;padding:12px;border:1px solid var(--pr);background:var(--pi);color:#e4e3de;font:13px/1.55 "JetBrains Mono",monospace;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+.rsum{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;align-items:center}
+.sev{font:600 12px Archivo,sans-serif;padding:2px 8px;white-space:nowrap}
+.sev.high{background:rgba(255,106,92,.15);color:var(--hi)}
+.sev.medium{background:rgba(242,176,74,.15);color:var(--md)}
+.sev.low{background:rgba(162,164,168,.15);color:var(--pm)}
+.finds{list-style:none;margin:8px 0 0;padding:0}
+.finds li{background:var(--pi);border:1px solid var(--pr);padding:10px 12px;margin-bottom:8px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.fh .ln{font:500 13px "JetBrains Mono",monospace;color:var(--pm);white-space:nowrap}
+.fh .rid{font:500 13px "JetBrains Mono",monospace}
+.finds p{margin:6px 0;font-size:15px;color:#d8d7d2}
+.finds pre{margin:6px 0 0;padding:6px 8px;background:var(--pp);font-size:12.5px;overflow-x:auto;color:#e4e3de}
+.finds .fx{border-left:3px solid var(--okc)}
+.finds .src{border-left:3px solid var(--hi)}
+</style>
+  <h3 class="d">AI Code Review and Security Assistant</h3>
+  <ul class="stk"><li>Python</li><li>FastAPI</li><li>TypeScript</li><li>React</li><li>LLM APIs</li></ul>
+  <ul class="pts">
+    <li>Review workflow that examines code changes and flags likely defects and security issues.</li>
+    <li>A fast rule-based scanner runs first, then an LLM pass adds context-aware findings. Both merge into one report.</li>
+    <li>React and TypeScript interface that lists each finding by line with a suggested fix.</li>
+  </ul>
+  <p class="try">Run the review on the sample, or paste your own Python or JavaScript.</p>
+  <p class="note">This browser version runs the rule pass only. The full app adds the LLM pass on its server. <a data-gh="code-review" hidden target="_blank" rel="noopener">Source on GitHub</a></p>
+  <div class="demo rev">
+    <div class="row"><button class="b p" id="rrun" type="button">Review code</button><button class="b" id="rsample" type="button">Load sample</button><button class="b" id="rclear" type="button">Clear</button></div>
+    <textarea id="rcode" spellcheck="false" aria-label="Code to review"></textarea>
+    <div class="rsum" id="rsum"></div>
+    <ul class="finds" id="rout"></ul>
+  </div>
+</div>
+
+<!-- RAG assistant -->
+<div class="pan" role="tabpanel" id="p-rag-assistant" aria-labelledby="t-rag-assistant" hidden>
+<style>
+.shot{margin:20px 0 0;border:1px solid var(--pr);background:var(--pp)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{padding:10px 14px;font-size:14px;color:var(--pm);border-top:1px solid var(--pr)}
+.evt{width:100%;border-collapse:collapse;margin-top:18px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.evt th,.evt td{padding:8px 10px;border-bottom:1px solid var(--pr);text-align:right;white-space:nowrap}
+.evt th:first-child,.evt td:first-child{text-align:left;white-space:normal}
+.evt th{color:var(--pm);font-weight:500}
+.evt tr.best td{color:#fff;font-weight:600}
+.scroll{overflow-x:auto}
+.code{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:20px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.code:hover{background:#a8251f}
+</style>
+  <h3 class="d">RAG Document Assistant</h3>
+  <ul class="stk"><li>Python</li><li>FastAPI</li><li>NumPy</li><li>Anthropic API</li><li>BM25</li><li>Embeddings</li></ul>
+  <ul class="pts">
+    <li>Answers questions about a set of documents and cites a numbered source for every claim.</li>
+    <li>Hybrid retrieval written from scratch: BM25 keyword search plus LSA vectors (TF-IDF reduced with SVD), merged with reciprocal rank fusion.</li>
+    <li>Citations are checked after the model answers; numbers that match no source are dropped. With no API key it falls back to extractive answers.</li>
+    <li>Retrieval is measured on a labeled question set, and the sample corpus is the documentation of my other projects.</li>
+  </ul>
+  <div class="scroll"><table class="evt" aria-label="Retrieval evaluation on 24 questions">
+    <thead><tr><th>Retriever, 24 questions</th><th>Recall@1</th><th>Recall@3</th><th>MRR</th></tr></thead>
+    <tbody>
+      <tr class="best"><td>BM25 keywords</td><td>0.67</td><td>0.83</td><td>0.76</td></tr>
+      <tr><td>LSA dense vectors</td><td>0.54</td><td>0.79</td><td>0.69</td></tr>
+      <tr class="best"><td>Hybrid fusion</td><td>0.67</td><td>0.83</td><td>0.76</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="shot"><img src="rag.jpg" alt="The assistant's web page answering a question with numbered citations and the matching source passages" width="1400" height="887" loading="lazy"><figcaption>The web UI answering a question about the job engine, with each citation linked to its passage.</figcaption></figure>
+  <a class="code" data-gh="rag-assistant" hidden target="_blank" rel="noopener">View the code</a>
+</div>
+
+<!-- ML from scratch -->
+<div class="pan" role="tabpanel" id="p-ml-scratch" aria-labelledby="t-ml-scratch" hidden>
+  <h3 class="d">Machine Learning from Scratch</h3>
+  <ul class="stk"><li>Python</li><li>NumPy</li><li>scikit-learn</li><li>Matplotlib</li><li>Pytest</li></ul>
+  <ul class="pts">
+    <li>k-nearest neighbors, a CART decision tree, PCA, logistic regression and a linear SVM, built with nothing but NumPy.</li>
+    <li>The tree scores every split of a feature in one vectorized pass; the SVM solves the dual with coordinate descent, the method behind LIBLINEAR.</li>
+    <li>34 tests compare each model with scikit-learn on real datasets and on hand-built cases with known answers.</li>
+  </ul>
+  <div class="scroll"><table class="evt" aria-label="Test accuracy compared with scikit-learn">
+    <thead><tr><th>Digits dataset, test accuracy</th><th>Mine</th><th>scikit-learn</th></tr></thead>
+    <tbody>
+      <tr><td>k-nearest neighbors</td><td>0.970</td><td>0.970</td></tr>
+      <tr><td>Logistic regression</td><td>0.961</td><td>0.965</td></tr>
+      <tr><td>Linear SVM</td><td>0.950</td><td>0.948</td></tr>
+      <tr><td>Decision tree, depth 8</td><td>0.827</td><td>0.822</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="shot"><img src="ml.jpg" alt="Four panels showing the decision boundaries of k-NN, a decision tree, logistic regression and a linear SVM on the two-moons dataset" width="1400" height="350" loading="lazy"><figcaption>Decision boundaries of each classifier on the two-moons dataset.</figcaption></figure>
+  <a class="code" data-gh="ml-scratch" hidden target="_blank" rel="noopener">View the code</a>
+</div>
+
+<!-- Task runtime -->
+<div class="pan" role="tabpanel" id="p-task-runtime" aria-labelledby="t-task-runtime" hidden>
+<style>
+.gf{position:relative;margin-top:12px;background:var(--pi);border:1px solid var(--pr)}
+.gf>svg{position:absolute;inset:0;width:100%;height:100%}
+#gantt text{font:12.5px Archivo,sans-serif;fill:var(--pm)}
+#gantt .gc{fill:#d9d8d3}#gantt .gk{fill:var(--red)}#gantt .gl{stroke:var(--pr)}
+#gantt .hb1{fill:var(--pi)}#gantt .hb2{stroke:#7a7c80;stroke-width:1.5}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--pm);margin-top:8px}
+.hatch{background:repeating-linear-gradient(45deg,#7a7c80 0 1.5px,transparent 1.5px 5px)}
+.sp h4{font:800 24px/1.1 Archivo,sans-serif;font-stretch:62%;margin:22px 0 12px;color:#ecebe7}
+.spr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:13px;margin-bottom:4px;color:var(--pm)}
+.spr .bar{height:16px;background:#3a3d41}
+.spr.on{color:#ecebe7;font-weight:600}
+.spr.on .bar{background:var(--red)}
+.spr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+  <h3 class="d">Multithreaded Task Execution Runtime</h3>
+  <ul class="stk"><li>C++17</li><li>CMake</li><li>std::thread</li><li>Mutexes</li><li>Condition variables</li></ul>
+  <ul class="pts">
+    <li>Runtime that spreads queued tasks across a fixed pool of worker threads and returns results through futures.</li>
+    <li>Mutex and condition variable coordination, a bounded queue with backpressure, and clean drain or cancel shutdown.</li>
+    <li>Unit tests and a speedup benchmark built with CMake, checked with ThreadSanitizer, AddressSanitizer and Valgrind.</li>
+  </ul>
+  <p class="try">Change the thread count and how much of each task holds one shared lock.</p>
+  <p class="note">Work under a single lock can't overlap, so speedup flattens toward 1 ÷ (time under lock), the limit Amdahl's law predicts. Simulated task times in milliseconds. <a data-gh="task-runtime" hidden target="_blank" rel="noopener">Source on GitHub</a></p>
+  <div class="demo rt">
+    <div class="row">
+      <label class="f">Threads <input type="range" id="tt" min="1" max="8" value="4"><b id="ttv">4</b></label>
+      <label class="f">Tasks <input type="range" id="tn" min="8" max="48" step="4" value="24"><b id="tnv">24</b></label>
+      <label class="f">Time under lock <input type="range" id="tl" min="0" max="50" step="5" value="10"><b id="tlv">10%</b></label>
+      <button class="b" id="tsh" type="button">New task mix</button>
+    </div>
+    <div class="gf" id="gfig"><svg id="gantt" role="img" aria-label="Schedule of tasks on each thread"></svg></div>
+    <div class="leg"><span><i class="sw" style="background:#d9d8d3"></i>Running task</span><span><i class="sw" style="background:var(--red)"></i>Holding the lock</span><span><i class="sw hatch"></i>Waiting for the lock</span></div>
+    <div class="figs" id="tst"></div>
+    <div class="sp"><h4 id="sph"></h4><div id="spb"></div></div>
+  </div>
+</div>
+
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="experience">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px 72px}
+.sec{font-size:clamp(56px,7vw,104px);margin-bottom:22px}
+.sub2{font-size:clamp(40px,4.4vw,60px);margin:56px 0 16px}
+.tl{list-style:none;margin:0;padding:0}
+.tl>li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:2px 24px;padding:22px 0;border-top:1.5px solid var(--ink)}
+.when{font-size:15px;color:var(--mut);white-space:nowrap;padding-top:4px}
+.tl h3{font:800 clamp(28px,2.6vw,36px)/1 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;margin:0}
+.where{margin:6px 0 12px;color:var(--mut);font-size:15px}
+.tl ul{margin:0;padding-left:18px;max-width:64ch}
+.tl ul li{margin-bottom:7px}
+.certs{list-style:none;margin:0;padding:0}
+.certs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--rule);font-weight:600;font-size:15.5px}
+.certs span{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+.certs small{grid-column:1;font-weight:400;color:var(--mut);font-size:14px}
+.pres{margin:40px 0 0;border-top:1.5px solid var(--ink);padding-top:28px}
+.pres img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;box-shadow:10px 10px 0 var(--red)}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tl>li{grid-template-columns:minmax(0,1fr)}.pres img{box-shadow:6px 6px 0 var(--red)}}
+</style>
+<div class="wrap two">
+  <div>
+    <h2 class="d sec">Experience</h2>
+    <ol class="tl">
+      <li><div class="when">2026 – now</div><div>
+        <h3>Independent software developer</h3>
+        <p class="where">Self-employed, remote</p>
+        <ul>
+          <li>Design and build backend projects with attention to authentication, database design and maintainable application logic.</li>
+          <li>Use version control, automated testing and issue tracking to plan and ship features in small iterations.</li>
+        </ul></div></li>
+      <li><div class="when">Feb – Apr 2024</div><div>
+        <h3>Intern, Equity Incubator</h3>
+        <p class="where">Universities at Shady Grove, Rockville, Maryland</p>
+        <ul>
+          <li>Maintained operational records in database systems and supported project tracking, analysis and day-to-day workflows.</li>
+          <li>Managed team responsibilities, coordinated assignments and deliverables, and reported progress across collaborative projects.</li>
+          <li>Used Jira to organize tasks and follow-ups while preparing project plans, timelines, budgets and presentations.</li>
+          <li>Troubleshot operational issues and supported client and vendor communication and process improvements.</li>
+        </ul></div></li>
+    </ol>
+    <figure class="pres"><img src="present.jpg" alt="Sai in a white shirt and tie presenting in front of a projected slide" width="1600" height="1200" loading="lazy"></figure>
+  </div>
+  <div>
+    <h2 class="d sec">Education</h2>
+    <ol class="tl">
+      <li><div class="when">2024 – 2027</div><div><h3>B.S. Computer Science</h3><p class="where">University of Maryland, Baltimore County<br>GPA 3.37. ACM AI, hackathon participant (Sept 2026)</p></div></li>
+      <li><div class="when">2022 – 2024</div><div><h3>A.A. Computer Science and Technologies</h3><p class="where">Montgomery College</p></div></li>
+    </ol>
+    <h2 class="d sub2">Certifications</h2>
+    <ul class="certs">
+      <li>Claude Academy: AI Fluency<span>Oct 2026</span><small>Anthropic</small></li>
+      <li>Claude Academy: Claude 101<span>Oct 2026</span><small>Anthropic</small></li>
+      <li>Leadership Badge<span>Jan 2023</span><small>Montgomery College</small></li>
+      <li>AWS Academy Cloud Foundations<span>May 2022</span><small>Amazon Web Services</small></li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="band" id="skills" style="padding-top:0">
+<style>
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
+.sk h3{font:800 28px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;margin:0;padding-bottom:10px;border-bottom:4px solid var(--red)}
+.sk ul{list-style:none;margin:6px 0 0;padding:0}
+.sk li{padding:7px 0;border-bottom:1px solid var(--rule)}
+@media(max-width:960px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.sk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+  <h2 class="d sec">Skills</h2>
+  <div class="sk">
+    <div><h3>Languages</h3><ul><li>Python</li><li>Java</li><li>C++</li><li>JavaScript and TypeScript</li><li>Assembly</li><li>HTML and CSS</li></ul></div>
+    <div><h3>Backend and data</h3><ul><li>FastAPI and Spring Boot</li><li>REST APIs and JWT auth</li><li>PostgreSQL and SQLAlchemy</li><li>Redis</li><li>Pydantic</li><li>React</li></ul></div>
+    <div><h3>Cloud and tools</h3><ul><li>AWS ECS and RDS</li><li>Docker</li><li>GitHub Actions and Git</li><li>Pytest and CMake</li><li>Valgrind</li><li>Jira</li></ul></div>
+    <div><h3>Data and AI</h3><ul><li>LLM APIs and RAG</li><li>Retrieval: BM25, embeddings</li><li>NumPy, pandas, SciPy</li><li>scikit-learn, Matplotlib</li><li>Decision trees, k-NN, SVM</li><li>PCA</li></ul></div>
+  </div>
+</div>
+</section>
+
+<footer class="band ct" id="contact">
+<style>
+.ct{background:var(--red);color:#fff}
+.ctg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 64px;align-items:end}
+.ct h2{font-size:clamp(72px,11vw,176px)}
+.mail{display:inline-block;margin-top:26px;font:800 clamp(30px,4.4vw,60px)/1 Archivo,"Arial Narrow",sans-serif;font-stretch:62%;color:#fff;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px;overflow-wrap:anywhere}
+.cbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600;cursor:pointer;margin-top:18px}
+.cbtn:hover{background:#fff;color:var(--red)}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:center;margin-bottom:22px}
+.card img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;display:block}
+.card b{display:block;font-size:18px}
+.card span{opacity:.9;font-size:15px}
+.crow{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,.45)}
+.crow .k{opacity:.8;font-size:14px}
+.crow a{color:#fff;overflow-wrap:anywhere}
+.fine{margin-top:56px!important;font-size:13px;opacity:.85;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media(max-width:960px){.ctg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap ctg">
+  <div>
+    <h2 class="d">Get in touch</h2>
+    <a class="mail" href="mailto:sslatchi@gmail.com">sslatchi@gmail.com</a><br>
+    <button class="cbtn" id="copy" type="button">Copy email</button>
+  </div>
+  <div>
+    <div class="card"><img src="face.jpg" alt="Sai Latchi" width="96" height="96"><div><b>Sai Latchi</b><span>Computer science, UMBC, class of 2027</span></div></div>
+    <div class="crow"><span class="k">LinkedIn</span><a href="https://www.linkedin.com/in/sai-latchi-b35a68234" target="_blank" rel="noopener">linkedin.com/in/sai-latchi-b35a68234</a></div>
+    <div class="crow" id="ghrow" hidden><span class="k">GitHub</span><a data-gh="" target="_blank" rel="noopener" id="ghtext"></a></div>
+    <div class="crow"><span class="k">Based in</span><span>Clarksburg, Maryland</span></div>
+  </div>
+</div>
+<p class="wrap fine"><span>© 2026 Sai Latchi</span><a href="#top">Back to top</a></p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// github links
+const GH_USER='sslatchi';
+const REPOS={'issue-tracker':'developer-issue-tracker-api','job-engine':'distributed-job-engine','code-review':'ai-code-review-assistant','task-runtime':'task-runtime-cpp','rag-assistant':'rag-document-assistant','ml-scratch':'ml-algorithms-from-scratch'};
+if(GH_USER){
+  $$('[data-gh]').forEach(a=>{const r=a.dataset.gh;a.href='https://github.com/'+GH_USER+(r?'/'+REPOS[r]:'');a.hidden=false});
+  $('#ghrow').hidden=false;$('#ghtext').textContent='github.com/'+GH_USER;
+}
+
+// project tabs
+const PIDS=['issue-tracker','job-engine','code-review','rag-assistant','ml-scratch','task-runtime'];
+let active='issue-tracker';
+function sel(id){
+  if(!PIDS.includes(id))return;active=id;
+  $$('.idx button').forEach(b=>{const on=b.dataset.p===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+  $$('.pan').forEach(p=>{p.hidden=p.id!=='p-'+id});
+  if(id==='task-runtime')drawG();
+  if(id==='job-engine')jrender();
+}
+$$('.idx button').forEach(b=>{
+  b.addEventListener('click',()=>{sel(b.dataset.p);if(matchMedia('(max-width:960px)').matches)$('#p-'+b.dataset.p).scrollIntoView({block:'start'})});
+  b.addEventListener('keydown',e=>{const i=PIDS.indexOf(active);let n=-1;const L=PIDS.length;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%L;if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i+L-1)%L;if(n>=0){e.preventDefault();sel(PIDS[n]);$('#t-'+PIDS[n]).focus()}});
+});
+const fromHash=()=>{const h=location.hash.slice(1);if(PIDS.includes(h)){sel(h);$('#work').scrollIntoView()}};
+
+// issue tracker demo, fake in-memory API
+const USERS={admin:{id:1,name:'sai',email:'sai@team.dev',role:'admin'},member:{id:2,name:'maya',email:'maya@team.dev',role:'member'},viewer:{id:3,name:'jordan',email:'jordan@team.dev',role:'viewer'}};
+const NAMES=['sai','maya','jordan','alex'];
+let db,tok=null,sess=null,role='member';
+function seed(){db={next:5,issues:[
+  {id:1,title:'Login fails with expired refresh token',status:'open',priority:'high',team:'platform',assignee:'maya',reporter:'jordan',labels:['auth','bug'],created_at:'2026-11-18T14:02:11Z'},
+  {id:2,title:'Add pagination to issue search',status:'in_progress',priority:'medium',team:'platform',assignee:'sai',reporter:'sai',labels:['api'],created_at:'2026-11-20T09:41:52Z'},
+  {id:3,title:'Activity feed misses reassignment events',status:'open',priority:'medium',team:'core',assignee:null,reporter:'maya',labels:['bug'],created_at:'2026-11-24T16:15:03Z'},
+  {id:4,title:'Docker image is larger than 900 MB',status:'closed',priority:'low',team:'infra',assignee:'sai',reporter:'alex',labels:['devops'],created_at:'2026-11-26T11:08:40Z'}],
+  act:[{issue_id:3,actor:'maya',action:'created',at:'2026-11-24T16:15:03Z'},{issue_id:3,actor:'sai',action:'commented',detail:'Repro: reassign twice, second event is missing',at:'2026-11-25T10:02:47Z'},{issue_id:2,actor:'sai',action:'status_changed',detail:'open -> in_progress',at:'2026-11-21T13:30:00Z'}]}}
+seed();
+const b64=o=>btoa(JSON.stringify(o)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const jwt=u=>b64({alg:'HS256',typ:'JWT'})+'.'+b64({sub:String(u.id),name:u.name,role:u.role,exp:Math.floor(Date.now()/1000)+3600})+'.'+Array.from({length:43},()=>A64[Math.floor(Math.random()*64)]).join('');
+const now=()=>new Date().toISOString().replace(/\.\d+Z$/,'Z');
+const PRI=['low','medium','high','critical'],STS=['open','in_progress','closed'];
+const v422=(f,msg)=>[422,{detail:[{loc:['body',f],msg,type:'value_error'}]}];
+function route(m,path,body,user){
+  const [p,qs]=path.trim().split('?');const q=new URLSearchParams(qs||'');
+  const seg=p.split('/').filter(Boolean);
+  if(p==='/auth/login'){
+    if(m!=='POST')return[405,{detail:'Method Not Allowed'}];
+    const u=Object.values(USERS).find(u=>u.email===body?.email);
+    if(!u||!body?.password)return[401,{detail:'Incorrect email or password'}];
+    tok=jwt(u);sess=u;return[200,{access_token:tok,token_type:'bearer',expires_in:3600,role:u.role}];
+  }
+  if(seg[0]!=='issues'||seg.length>3||(seg.length===3&&seg[2]!=='activity'))return[404,{detail:'Not Found'}];
+  if(!user)return[401,{detail:'Not authenticated'}];
+  const id=seg[1]!==undefined?Number(seg[1]):null;
+  if(seg[1]!==undefined&&!Number.isInteger(id))return[422,{detail:[{loc:['path','issue_id'],msg:'Input should be a valid integer',type:'int_parsing'}]}];
+  const it=id!==null?db.issues.find(i=>i.id===id):null;
+  if(id!==null&&!it)return[404,{detail:`Issue ${id} not found`}];
+  if(seg.length===3){if(m!=='GET')return[405,{detail:'Method Not Allowed'}];return[200,{issue_id:id,events:db.act.filter(a=>a.issue_id===id).sort((a,b)=>a.at<b.at?-1:1)}]}
+  if(id===null){
+    if(m==='GET'){
+      let r=db.issues;const s=q.get('status'),t=q.get('q'),a=q.get('assignee'),tm=q.get('team');
+      if(s)r=r.filter(i=>i.status===s);if(a)r=r.filter(i=>i.assignee===a);if(tm)r=r.filter(i=>i.team===tm);
+      if(t)r=r.filter(i=>i.title.toLowerCase().includes(t.toLowerCase()));
+      return[200,{total:r.length,items:r}];
+    }
+    if(m==='POST'){
+      if(user.role==='viewer')return[403,{detail:"Role 'viewer' cannot create issues"}];
+      if(!body||typeof body.title!=='string'||!body.title.trim())return v422('title','Field required');
+      if(body.priority&&!PRI.includes(body.priority))return v422('priority',"Input should be 'low', 'medium', 'high' or 'critical'");
+      const n={id:db.next++,title:body.title.trim(),status:'open',priority:body.priority||'medium',team:body.team||'core',assignee:null,reporter:user.name,labels:Array.isArray(body.labels)?body.labels.map(String):[],created_at:now()};
+      db.issues.push(n);db.act.push({issue_id:n.id,actor:user.name,action:'created',at:n.created_at});return[201,n];
+    }
+    return[405,{detail:'Method Not Allowed'}];
+  }
+  if(m==='GET')return[200,it];
+  if(m==='PATCH'){
+    if(user.role==='viewer')return[403,{detail:"Role 'viewer' cannot modify issues"}];
+    if(!body||typeof body!=='object')return v422('body','Expected a JSON object');
+    if('status'in body&&!STS.includes(body.status))return v422('status',"Input should be 'open', 'in_progress' or 'closed'");
+    if('priority'in body&&!PRI.includes(body.priority))return v422('priority',"Input should be 'low', 'medium', 'high' or 'critical'");
+    if('assignee'in body&&body.assignee!==null&&!NAMES.includes(body.assignee))return v422('assignee',`Unknown user '${body.assignee}'`);
+    const t=now();
+    if('assignee'in body&&body.assignee!==it.assignee){db.act.push({issue_id:id,actor:user.name,action:'assigned',detail:`${it.assignee??'nobody'} -> ${body.assignee??'nobody'}`,at:t});it.assignee=body.assignee}
+    if('status'in body&&body.status!==it.status){db.act.push({issue_id:id,actor:user.name,action:'status_changed',detail:`${it.status} -> ${body.status}`,at:t});it.status=body.status}
+    if('priority'in body&&body.priority!==it.priority){db.act.push({issue_id:id,actor:user.name,action:'priority_changed',detail:`${it.priority} -> ${body.priority}`,at:t});it.priority=body.priority}
+    if(typeof body.title==='string'&&body.title.trim())it.title=body.title.trim();
+    return[200,it];
+  }
+  if(m==='DELETE'){
+    if(user.role!=='admin')return[403,{detail:'Only admins can delete issues'}];
+    db.issues=db.issues.filter(i=>i.id!==id);db.act.push({issue_id:id,actor:user.name,action:'deleted',at:now()});return[204,null];
+  }
+  return[405,{detail:'Method Not Allowed'}];
+}
+const STXT={200:'OK',201:'Created',204:'No Content',401:'Unauthorized',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',422:'Unprocessable Entity'};
+const hl=o=>esc(JSON.stringify(o,null,2)).replace(/(&quot;(?:(?!&quot;).)*?&quot;)(\s*:)?|\b(true|false|null)\b|-?\b\d+(\.\d+)?\b/g,(m,s,c)=>s?(c?`<span class="jk">${s}</span>${c}`:`<span class="js">${s}</span>`):`<span class="jn">${m}</span>`);
+const PRESETS=[
+  {n:'Log in',m:'POST',p:'/auth/login',b:()=>({email:USERS[role].email,password:'demo-password'})},
+  {n:'Search open issues',m:'GET',p:'/issues?status=open&q=login'},
+  {n:'Create issue',m:'POST',p:'/issues',b:()=>({title:'Rate limit the login endpoint',priority:'high',team:'platform',labels:['auth','security']})},
+  {n:'Assign issue 3',m:'PATCH',p:'/issues/3',b:()=>({assignee:'maya',status:'in_progress'})},
+  {n:'Activity for issue 3',m:'GET',p:'/issues/3/activity'},
+  {n:'Delete issue 4',m:'DELETE',p:'/issues/4'}];
+$('#presets').innerHTML=PRESETS.map((x,i)=>`<button type="button" data-i="${i}"><span class="m">${x.m}</span>${esc(x.n)}</button>`).join('');
+const bodyVis=()=>{$('#ab').hidden=!['POST','PATCH'].includes($('#am').value)};
+function load(x){$('#am').value=x.m;$('#ap').value=x.p;$('#ab').value=x.b?JSON.stringify(x.b(),null,2):'';bodyVis()}
+function send(){
+  const m=$('#am').value,p=$('#ap').value||'/';let body=null;
+  let res;
+  if(['POST','PATCH'].includes(m)&&$('#ab').value.trim()){try{body=JSON.parse($('#ab').value)}catch(e){res=[422,{detail:[{loc:['body'],msg:'JSON decode error',type:'json_invalid'}]}]}}
+  if(!res){const user=$('#atok').checked&&tok?sess:null;res=route(m,p,body,user)}
+  const [code,out]=res;const st=$('#ast');st.textContent=code+' '+STXT[code];st.className='st '+(code<300?'ok':'bad');
+  $('#aline').textContent=m+' '+p+(($('#atok').checked&&tok&&p!=='/auth/login')?'  with Bearer token':'');
+  $('#aout').innerHTML=out===null?'<span class="note">(empty body)</span>':hl(out);
+}
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;load(PRESETS[+b.dataset.i]);send()});
+$('#am').addEventListener('change',bodyVis);
+$('#aform').addEventListener('submit',e=>{e.preventDefault();send()});
+function setRole(r){role=r;$$('#roles button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.r===r)));load(PRESETS[0]);send()}
+$('#roles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRole(b.dataset.r)});
+setRole('member');load(PRESETS[1]);send();
+
+// job engine demo
+const JT=['send_email','resize_image','build_report','sync_repo','index_search'];
+const MAXA=3;let J;
+function jsub(){const id=++J.id;J.q.push({id,type:JT[id%JT.length],dur:.9+Math.random()*1.9,att:0})}
+function jl(msg,c){J.log.unshift({t:J.t,msg,c});if(J.log.length>7)J.log.length=7}
+function jreset(){J={id:0,q:[],run:[],retry:[],dead:[],ok:0,retries:0,att:0,t:0,log:[]};for(let i=0;i<9;i++)jsub();jl('9 jobs submitted','')}
+jreset();
+const jW=()=>+$('#jw').value,jF=()=>+$('#jf').value/100;
+function jtick(dt){
+  J.t+=dt;const W=jW();
+  for(const j of [...J.retry])if(j.at<=J.t){J.retry.splice(J.retry.indexOf(j),1);J.q.push(j);jl(`job#${j.id} back in queue`,'')}
+  for(let w=0;w<J.run.length;w++){const r=J.run[w];if(r&&J.t>=r.end){J.run[w]=null;const j=r.j;
+    if(Math.random()<jF()){
+      if(j.att>=MAXA){J.dead.unshift(j);jl(`job#${j.id} failed ${j.att}/${MAXA}, sent to dead-letter`,'bad')}
+      else{const b=.5*2**(j.att-1);j.at=J.t+b;J.retry.push(j);J.retries++;jl(`job#${j.id} failed (try ${j.att}/${MAXA}), retry in ${b.toFixed(1)} s`,'warn')}
+    }else{J.ok++;J.att+=j.att;jl(`job#${j.id} ${j.type} succeeded on try ${j.att}`,'ok')}}}
+  for(let w=0;w<W;w++){if(!J.run[w]&&J.q.length){const j=J.q.shift();j.att++;J.run[w]={j,start:J.t,end:J.t+j.dur}}}
+}
+function jrender(){
+  const W=jW(),chip=(j,c,extra)=>`<span class="chip ${c}">#${j.id}${extra||''}</span>`;
+  const qs=J.q.slice(0,24).map(j=>chip(j,'')).join('')+(J.q.length>24?`<span class="chip">+${J.q.length-24}</span>`:'');
+  $('#jqh').textContent=`Queue (${J.q.length})`;
+  $('#jq').innerHTML=qs||'<span class="note">Empty. Submit jobs to fill it.</span>';
+  let n=W;for(let i=W;i<J.run.length;i++)if(J.run[i])n=i+1;
+  let wk='';for(let w=0;w<n;w++){const r=J.run[w];const lab=w<W?'worker '+(w+1):'stopping';
+    if(r){const pc=Math.min(100,(J.t-r.start)/(r.end-r.start)*100);wk+=`<div class="wk"><span>${lab}</span><div class="lane"><div class="fill" style="width:${pc.toFixed(1)}%"></div><span>#${r.j.id} ${r.j.type} (try ${r.j.att})</span></div></div>`}
+    else wk+=`<div class="wk"><span>${lab}</span><div class="lane idle"><span>idle</span></div></div>`}
+  $('#jwk').innerHTML=wk;
+  $('#jrh').textContent=`Waiting to retry (${J.retry.length})`;
+  $('#jr').innerHTML=J.retry.map(j=>chip(j,'r',` ${Math.max(0,j.at-J.t).toFixed(1)}s`)).join('')||'<span class="note">None</span>';
+  $('#jdh').textContent=`Dead-letter (${J.dead.length})`;
+  $('#jd').innerHTML=J.dead.slice(0,18).map(j=>chip(j,'d')).join('')+(J.dead.length>18?`<span class="chip d">+${J.dead.length-18}</span>`:'')||'<span class="note">None</span>';
+  const avg=J.ok?(J.att/J.ok).toFixed(2):'0.00';
+  $('#jst').innerHTML=`<div><b>${J.ok}</b><span>Succeeded</span></div><div><b>${J.retries}</b><span>Retries</span></div><div><b>${J.dead.length}</b><span>Dead-lettered</span></div><div><b>${avg}</b><span>Tries per success</span></div>`;
+  $('#jlog').innerHTML=J.log.map(l=>`<li><span class="t">${l.t.toFixed(1).padStart(5,' ')}s</span><span class="${l.c}">${esc(l.msg)}</span></li>`).join('');
+}
+$('#jadd').addEventListener('click',()=>{for(let i=0;i<5;i++)jsub();jl('5 jobs submitted','');jrender()});
+$('#jreset').addEventListener('click',()=>{jreset();jrender()});
+$('#jw').addEventListener('input',()=>{$('#jwv').textContent=jW();jrender()});
+$('#jf').addEventListener('input',()=>{$('#jfv').textContent=$('#jf').value+'%'});
+setInterval(()=>{if(active==='job-engine'&&!document.hidden){jtick(.1);jrender()}},100);
+
+// code review demo, rules only
+const SAMPLE=`import hashlib, pickle, sqlite3, subprocess
+import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+API_KEY = "sk_live_51HxT9a2Qe8Lm"
+
+def get_db():
+    return sqlite3.connect("issues.db")
+
+@app.route("/issues")
+def search_issues():
+    q = request.args.get("q", "")
+    rows = get_db().execute(f"SELECT * FROM issues WHERE title LIKE '%{q}%'")
+    return {"issues": [dict(r) for r in rows]}
+
+@app.route("/import", methods=["POST"])
+def import_issues():
+    data = pickle.loads(request.data)
+    return {"imported": len(data)}
+
+@app.route("/export/<name>")
+def export(name):
+    subprocess.run(f"tar -czf /tmp/{name}.tgz exports/", shell=True)
+    return {"ok": True}
+
+def hash_password(pw):
+    return hashlib.md5(pw.encode()).hexdigest()
+
+def notify(issue_ids=[]):
+    try:
+        requests.post("https://hooks.example.com/notify", json=issue_ids, verify=False)
+    except:
+        pass
+
+if __name__ == "__main__":
+    app.run(debug=True)
+`;
+const RULES=[
+  {id:'sql-injection',sev:'high',re:/\.(execute|executemany|raw)\s*\(\s*(f["']|["'][^"']*["']\s*(%|\+|\.format))/,msg:'SQL is built from user input with string formatting. Use a parameterized query.',fix:'rows = db.execute(\n    "SELECT * FROM issues WHERE title LIKE ?", (f"%{q}%",))'},
+  {id:'hardcoded-secret',sev:'high',re:/\b\w*(api[_-]?key|secret|passwd|password|token)\w*\s*[:=]\s*["'][^"']{8,}["']/i,msg:'A credential is committed in source code.',fix:'API_KEY = os.environ["API_KEY"]'},
+  {id:'unsafe-deserialization',sev:'high',re:/\bpickle\.loads?\(|\byaml\.load\((?![^)]*Loader)/,msg:'Deserializing untrusted data can run arbitrary code.',fix:'data = json.loads(request.data)'},
+  {id:'shell-injection',sev:'high',re:/shell\s*=\s*True|\bos\.system\(|\bos\.popen\(|child_process\.exec\(/,msg:'A shell command built from input can be hijacked.',fix:'subprocess.run(["tar", "-czf", out_path, "exports/"], check=True)'},
+  {id:'code-eval',sev:'high',re:/(^|[^.\w])(eval|exec)\s*\(/,msg:'eval and exec run arbitrary code.',fix:'value = ast.literal_eval(text)  # literals only'},
+  {id:'weak-hash',sev:'medium',re:/hashlib\.(md5|sha1)\(|createHash\(\s*["'](md5|sha1)/,msg:'MD5 and SHA-1 are too fast and too weak for passwords.',fix:'bcrypt.hashpw(pw.encode(), bcrypt.gensalt())'},
+  {id:'tls-disabled',sev:'medium',re:/verify\s*=\s*False|rejectUnauthorized\s*:\s*false/,msg:'TLS certificate checks are turned off.',fix:'requests.post(url, json=payload, timeout=5)'},
+  {id:'debug-mode',sev:'medium',re:/debug\s*=\s*True/,msg:'Debug mode exposes an interactive console if it reaches production.',fix:'app.run(debug=os.getenv("FLASK_DEBUG") == "1")'},
+  {id:'xss-sink',sev:'medium',re:/\.innerHTML\s*=|dangerouslySetInnerHTML|document\.write\(/,msg:'Writing raw HTML from data allows cross-site scripting.',fix:'el.textContent = value'},
+  {id:'insecure-random',sev:'medium',re:/\b(random\.(random|randint|choice)|Math\.random)\(/,when:l=>/token|secret|password|otp|key/i.test(l),msg:'Predictable random numbers are used for a secret.',fix:'token = secrets.token_urlsafe(32)'},
+  {id:'mutable-default',sev:'low',re:/def\s+\w+\s*\([^)]*=\s*(\[\]|\{\}|set\(\))/,msg:'A mutable default argument is shared between calls.',fix:'def notify(issue_ids=None):\n    issue_ids = issue_ids or []'},
+  {id:'bare-except',sev:'low',re:/^\s*except\s*:/,msg:'A bare except hides real errors, including KeyboardInterrupt.',fix:'except requests.RequestException as exc:\n    log.warning("notify failed: %s", exc)'},
+  {id:'missing-timeout',sev:'low',re:/requests\.(get|post|put|patch|delete)\((?![^)]*timeout)/,msg:'An HTTP call without a timeout can hang a worker forever.',fix:'requests.post(url, json=payload, timeout=5)'}];
+const SO={high:0,medium:1,low:2};
+function review(){
+  const lines=$('#rcode').value.split('\n'),f=[];
+  lines.forEach((l,i)=>{const t=l.trim();if(!t||t.startsWith('#')||t.startsWith('//'))return;for(const r of RULES)if(r.re.test(l)&&(!r.when||r.when(l)))f.push({...r,line:i+1,code:t})});
+  f.sort((a,b)=>SO[a.sev]-SO[b.sev]||a.line-b.line);
+  const c={high:0,medium:0,low:0};f.forEach(x=>c[x.sev]++);
+  $('#rsum').innerHTML=f.length?`<strong>${f.length} finding${f.length>1?'s':''}</strong>`+['high','medium','low'].filter(s=>c[s]).map(s=>`<span class="sev ${s}">${c[s]} ${s}</span>`).join(''):(lines.join('').trim()?'<span>No findings from the rule pass. In the full app, the LLM pass would still check logic and naming.</span>':'<span class="note">Paste some code, or load the sample.</span>');
+  $('#rout').innerHTML=f.map(x=>`<li><div class="fh"><span class="sev ${x.sev}">${x.sev}</span><span class="ln">Line ${x.line}</span><span class="rid">${x.id}</span></div><p>${esc(x.msg)}</p><pre class="src">${esc(x.code)}</pre><pre class="fx">${esc(x.fix)}</pre></li>`).join('');
+}
+$('#rcode').value=SAMPLE;review();
+$('#rrun').addEventListener('click',review);
+$('#rsample').addEventListener('click',()=>{$('#rcode').value=SAMPLE;review()});
+$('#rclear').addEventListener('click',()=>{$('#rcode').value='';review();$('#rcode').focus()});
+$('#rcode').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();review()}});
+
+// thread pool demo
+let mixSeed=11;
+function durs(n,sd){let s=sd;const r=()=>(s=s*16807%2147483647)/2147483647;r();return Array.from({length:n},()=>Math.round(5+r()*r()*40+r()*8))}
+function sim(T,ds,f){
+  const ev=[];for(let i=0;i<T;i++)ev.push({t:0,th:i,k:'free'});
+  let nx=0,lockAt=0,end=0;const sp=[];
+  while(ev.length){
+    ev.sort((a,b)=>a.t-b.t||(a.k==='lock'?-1:1)-(b.k==='lock'?-1:1)||a.th-b.th);const e=ev.shift();
+    if(e.k==='free'){if(nx<ds.length){const d=ds[nx++],c=d*(1-f),h=d*f;sp.push({th:e.th,a:e.t,b:e.t+c,k:'c'});ev.push(h>0?{t:e.t+c,th:e.th,k:'lock',h}:{t:e.t+c,th:e.th,k:'free'})}else end=Math.max(end,e.t)}
+    else{const a=Math.max(e.t,lockAt);if(a>e.t+1e-9)sp.push({th:e.th,a:e.t,b:a,k:'w'});sp.push({th:e.th,a,b:a+e.h,k:'l'});lockAt=a+e.h;ev.push({t:a+e.h,th:e.th,k:'free'})}
+  }
+  return{sp,end,serial:ds.reduce((a,b)=>a+b,0)};
+}
+function nice(mx){const raw=mx/5,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function drawG(){
+  const T=+$('#tt').value,n=+$('#tn').value,f=+$('#tl').value/100;
+  $('#ttv').textContent=T;$('#tnv').textContent=n;$('#tlv').textContent=Math.round(f*100)+'%';
+  const ds=durs(n,mixSeed),r=sim(T,ds,f);
+  const g=$('#gantt'),lh=T>6?24:28,top=8,bot=28,H=T*lh+top+bot;$('#gfig').style.height=H+'px';
+  const W=g.clientWidth;if(!W)return;
+  const nar=W<520,L=nar?30:66,R=14,x=v=>L+v/r.end*(W-L-R);
+  let h='<defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hb1" width="6" height="6"/><line class="hb2" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>';
+  for(let i=0;i<T;i++){const y=top+i*lh;h+=`<text x="${L-8}" y="${y+lh/2+4}" text-anchor="end">${nar?'T'+(i+1):'thread '+(i+1)}</text>`}
+  const st=nice(r.end);for(let v=0;v<=r.end+1e-6;v+=st){const xx=x(v);h+=`<line class="gl" x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${top}" y2="${H-bot+4}"/><text x="${xx.toFixed(1)}" y="${H-8}" text-anchor="${v===0?'start':'middle'}">${v} ms</text>`}
+  for(const s of r.sp){const y=top+s.th*lh+4,hh=lh-8,x0=x(s.a),w=Math.max(.8,x(s.b)-x0-.6);
+    h+=s.k==='w'?`<rect x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${hh}" fill="url(#hp)"/>`:`<rect class="${s.k==='l'?'gk':'gc'}" x="${x0.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${hh}" rx="2"/>`}
+  g.innerHTML=h;
+  const spd=r.serial/r.end;
+  $('#tst').innerHTML=`<div><b>${Math.round(r.end)} ms</b><span>Wall time</span></div><div><b>${Math.round(r.serial)} ms</b><span>One thread</span></div><div><b>${spd.toFixed(2)}×</b><span>Speedup</span></div><div><b>${Math.round(spd/T*100)}%</b><span>Efficiency</span></div>`;
+  const all=[1,2,3,4,5,6,7,8].map(t=>{const q=sim(t,ds,f);return q.serial/q.end});
+  const pct=Math.round(f*100);
+  $('#sph').textContent=pct?`With ${pct}% of each task under one lock, 8 threads reach ${all[7].toFixed(1)}× speedup, not 8×`:`With no shared lock, 8 threads reach ${all[7].toFixed(1)}× speedup`;
+  $('#spb').innerHTML=all.map((v,i)=>`<div class="spr${i+1===T?' on':''}"><span>${i+1} thread${i?'s':''}</span><div><div class="bar" style="width:${(v/8*100).toFixed(1)}%"></div></div><span class="v">${v.toFixed(2)}×</span></div>`).join('');
+}
+['#tt','#tn','#tl'].forEach(s=>$(s).addEventListener('input',drawG));
+$('#tsh').addEventListener('click',()=>{mixSeed=1+Math.floor(Math.random()*1e6);drawG()});
+const gRO=new ResizeObserver(()=>{if(active==='task-runtime')drawG()});gRO.observe($('#gfig'));
+
+
+
+// contact
+$('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('sslatchi@gmail.com');b.textContent='Copied'}catch(err){b.textContent='Select the address to copy'}setTimeout(()=>{b.textContent='Copy email'},1800)});
+
+sel(active);fromHash();window.addEventListener('hashchange',fromHash);
+}
+</script>
+</body>
+</html>
